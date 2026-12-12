@@ -1,20 +1,16 @@
 services:
   web:
-    image: nginx:1.27-alpine
+    build: .
     container_name: my-web
+    restart: always
+
+  proxy:
+    image: nginx:1.27-alpine
+    container_name: my-proxy
     ports:
       - "12312:80"
     volumes:
-      - ./index.html:/usr/share/nginx/html/index.html
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
-      - backend
-    restart: always
-
-  backend:
-    image: python:3.12-alpine
-    container_name: my-backend
-    command: python -m http.server 8000
-    expose:
-      - "8000"
+      - web
     restart: always
